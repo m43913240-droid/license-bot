@@ -1,0 +1,34 @@
+{
+  "name": "license-encryption-bot",
+  "version": "2.0.0",
+  "description": "بوت ترخيص وتشفير متكامل",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "axios": "^1.6.2",
+    "better-sqlite3": "^9.2.2",
+    "chalk": "^4.1.2",
+    "discord.js": "^14.14.1",
+    "dotenv": "^16.6.1",
+    "ejs": "^3.1.9",
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "javascript-obfuscator": "^4.1.0",
+    "node-cron": "^4.2.1",
+    "uuid": "^9.0.0"
+  },
+  "keywords": [
+    "discord",
+    "bot",
+    "license",
+    "encryption"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}

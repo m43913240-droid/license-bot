@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= config.store.name %> - لوحة التحكم</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #5865F2;
+            --primary-dark: #4752c4;
+            --success: #57F287;
+            --warning: #FEE75C;
+            --danger: #ED4245;
+            --dark: #0f0f1a;
+            --darker: #1a1a2e;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--darker) 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* ═══════════════════════════════════════ */
+        /* Sidebar */
+        /* ═══════════════════════════════════════ */
+        .sidebar {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 25px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 1.8rem;
+            box-shadow: 0 8px 25px rgba(88, 101, 242, 0.3);
+        }
+
+        .sidebar-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #a8b4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 15px;
+            overflow-y: auto;
+        }
+
+        .nav-label {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 15px 15px 10px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 5px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 0;
+            background: var(--primary);
+            border-radius: 3px;
+            transition: height 0.3s ease;
+        }
+
+        .nav-item:hover {
+            background: rgba(88, 101, 242, 0.1);
+            color: #fff;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(88, 101, 242, 0.2), rgba(88, 101, 242, 0.1));
+            color: #fff;
+        }
+
+        .nav-item.active::before {
+            height: 60%;
+        }
+
+        .nav-item i {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .user-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .user-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .admin-badge {
+            background: linear-gradient(135deg, var(--danger), #ff6b6b);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        .user-status {
+            font-size: 0.8rem;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .user-status::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .logout-btn {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .logout-btn:hover {
+            color: var(--danger);
+            background: rgba(237, 66, 69, 0.1);
+        }
+
+        /* ═══════════════════════════════════════ */
+        /* Main Content */
+        /* ═══════════════════════════════════════ */
+        .main-content {
+            margin-right: 280px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-title i {
+            color: var(--primary);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* ═══════════════════════════════════════ */
+        /* Stat Cards */
+        /* ═══════════════════════════════════════ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(88, 101, 242, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            transform: translate(30%, -30%);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(88, 101, 242, 0.3);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        .stat-icon.primary { background: rgba(88, 101, 242, 0.15); color: var(--primary); }
+        .stat-icon.success { background: rgba(87, 242, 135, 0.15); color: var(--success); }
+        .stat-icon.warning { background: rgba(254, 231, 92, 0.15); color: var(--warning); }
+        .stat-icon.danger { background: rgba(237, 66, 69, 0.15); color: var(--danger); }
+
+        .stat-trend {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-trend.up { background: rgba(87, 242, 135, 0.15); color: var(--success); }
+        .stat-trend.down { background: rgba(237, 66, 69, 0.15); color: var(--danger); }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, #fff, #a8b4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+        }
+
+        /* ═══════════════════════════════════════ */
+        /* Cards */
+        /* ═══════════════════════════════════════ */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid var(--border);
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .card-title i {
+            color: var(--primary);
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        /* ═══════════════════════════════════════ */
+        /* Table */
+        /* ═══════════════════════════════════════ */
+        .table {
+            color: #fff;
+            margin: 0;
+        }
+
+        .table thead th {
+            border: none;
+            background: rgba(88, 101, 242, 0.1);
+            color: var(--primary);
+            font-weight: 600;
+            padding: 15px 20px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .table thead th:first-child {
+            border-radius: 12px 0 0 12px;
+        }
+
+        .table thead th:last-child {
+            border-radius: 0 12px 12px 0;
+        }
+
+        .table tbody td {
+            border: none;
+            border-bottom: 1px solid var(--border);
+            padding: 18px 20px;
+            vertical-align: middle;
+        }
+
+        .table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .table tbody tr:hover {
+            background: rgba(88, 101, 242, 0.05);
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .license-key {
+            font-family: 'Consolas', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ═══════════════════════════════════════ */
+        /* Badges */
+        /* ═══════════════════════════════════════ */
+        .badge {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        .badge-active {
+            background: rgba(87, 242, 135, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(87, 242, 135, 0.3);
+        }
+
+        .badge-expired {
+            background: rgba(254, 231, 92, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(254, 231, 92, 0.3);
+        }
+
+        .badge-revoked {
+            background: rgba(237, 66, 69, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(237, 66, 69, 0.3);
+        }
+
+        /* ═══════════════════════════════════════ */
+        /* Buttons */
+        /* ═══════════════════════════════════════ */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            color: #fff;
+            box-shadow: 0 5px 20px rgba(88, 101, 242, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(88, 101, 242, 0.4);
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        }
+
+        .btn-danger {
+            background: rgba(237, 66, 69, 0.15);
+            border: 1px solid rgba(237, 66, 69, 0.3);
+            color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-sm {
+            padding: 8px 14px;
+            font-size: 0.85rem;
+        }
+
+        .copy-btn {
+            background: rgba(88, 101, 242, 0.2);
+            border: none;
+            color: var(--primary);
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* ═══════════════════════════════════════ */
+        /* Form */
+        /* ═══════════════════════════════════════ */
+        .form-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 14px 18px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.15);
+            color: #fff;
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .form-select option {
+            background: var(--darker);
+            color: #fff;
+        }
+
+        /* ═══════════════════════════════════════ */
+        /* License Result */
+        /* ═══════════════════════════════════════ */
+        .license-result {
+            background: linear-gradient(135deg, rgba(87, 242, 135, 0.1), rgba(87, 242, 135, 0.05));
+            border: 2px solid rgba(87, 242, 135, 0.3);
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .result-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(87, 242, 135, 0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2.5rem;
+            color: var(--success);
+            animation: successPop 0.5s ease;
+        }
+
+        @keyframes successPop {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .result-title {
+            color: var(--success);
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+        }
+
+        .key-display {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .key-display code {
+            font-size: 1.4rem;
+            color: #fff;
+            letter-spacing: 2px;
+        }
+
+        /* ═══════════════════════════════════════ */
+        /* Search */
+        /* ═══════════════════════════════════════ */
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 12px 20px 12px 45px;
+            border-radius: 12px;
+            width: 280px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* ═══════════════════════════════════════ */
+        /* Empty State */
+        /* ═══════════════════════════════════════ */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            width: 100px;
+            height: 100px;
+            background: rgba(88, 101, 242, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2.5rem;
+            color: var(--primary);
+        }
+
+        .empty-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .empty-text {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* ═══════════════════════════════════════ */
+        /* Modal */
+        /* ═══════════════════════════════════════ */
+        .modal-content {
+            background: var(--darker);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border);
+            padding: 20px 25px;
+        }
+
+        .modal-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--border);
+            padding: 20px 25px;
+        }
+
+        .btn-close {
+            filter: invert(1);
+        }
+
+        /* ═══════════════════════════════════════ */
+        /* Responsive */
+        /* ═══════════════════════════════════════ */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(100%);
+            }
+            .main-content {
+                margin-right: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .page-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+            <div class="sidebar-title"><%= config.store.name %></div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-label">القائمة الرئيسية</div>
+            <a href="/" class="nav-item <%= page === 'home' ? 'active' : '' %>">
+                <i class="bi bi-speedometer2"></i>
+                <span>الرئيسية</span>
+            </a>
+            <a href="/licenses" class="nav-item <%= page === 'licenses' ? 'active' : '' %>">
+                <i class="bi bi-key"></i>
+                <span>رخصي</span>
+            </a>
+            <a href="/licenses/new" class="nav-item <%= page === 'new-license' ? 'active' : '' %>">
+                <i class="bi bi-plus-circle"></i>
+                <span>رخصة جديدة</span>
+            </a>
+
+            <% if (user.isAdmin) { %>
+            <div class="nav-label">الإدارة</div>
+            <a href="/encryptions" class="nav-item <%= page === 'encryptions' ? 'active' : '' %>">
+                <i class="bi bi-file-earmark-lock"></i>
+                <span>التشفيرات</span>
+            </a>
+            <a href="/users" class="nav-item <%= page === 'users' ? 'active' : '' %>">
+                <i class="bi bi-people"></i>
+                <span>المستخدمين</span>
+            </a>
+            <% } %>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-card">
+                <img src="<%= user.avatar || 'https://cdn.discordapp.com/embed/avatars/0.png' %>" class="user-avatar" alt="Avatar">
+                <div class="user-info">
+                    <div class="user-name">
+                        <%= user.username %>
+                        <% if (user.isAdmin) { %><span class="admin-badge">أدمن</span><% } %>
+                    </div>
+                    <div class="user-status">متصل</div>
+                </div>
+                <a href="/logout" class="logout-btn">
+                    <i class="bi bi-box-arrow-left"></i>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <% if (page === 'home') { %>
+        <!-- ═══════════════════════════════════════ -->
+        <!-- الصفحة الرئيسية -->
+        <!-- ═══════════════════════════════════════ -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="bi bi-house"></i>
+                مرحباً، <%= user.username %>!
+            </h1>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon primary">
+                        <i class="bi bi-key"></i>
+                    </div>
+                </div>
+                <div class="stat-value"><%= stats.activeLicenses || 0 %></div>
+                <div class="stat-label">الرخص النشطة</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon warning">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                </div>
+                <div class="stat-value"><%= stats.expiredLicenses || 0 %></div>
+                <div class="stat-label">الرخص المنتهية</div>
+            </div>
+
+            <% if (user.isAdmin) { %>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon success">
+                        <i class="bi bi-file-earmark-lock"></i>
+                    </div>
+                </div>
+                <div class="stat-value"><%= stats.totalEncryptions || 0 %></div>
+                <div class="stat-label">التشفيرات</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon danger">
+                        <i class="bi bi-code-slash"></i>
+                    </div>
+                </div>
+                <div class="stat-value"><%= (stats.luaCount || 0) + (stats.jsCount || 0) %></div>
+                <div class="stat-label">الملفات</div>
+            </div>
+            <% } %>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title">
+                    <i class="bi bi-clock"></i>
+                    آخر الرخص
+                </h5>
+                <a href="/licenses/new" class="btn btn-primary btn-sm">
+                    <i class="bi bi-plus"></i>
+                    رخصة جديدة
+                </a>
+            </div>
+            <div class="card-body">
+                <% if (licenses && licenses.length > 0) { %>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>المفتاح</th>
+                            <th>المنتج</th>
+                            <th>الحالة</th>
+                            <th>الانتهاء</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% licenses.slice(0, 5).forEach(lic => { 
+                            let status = 'active', statusText = 'نشط';
+                            if (!lic.isActive) { status = 'revoked'; statusText = 'ملغي'; }
+                            else if (lic.expiresAt && new Date(lic.expiresAt) < new Date()) { status = 'expired'; statusText = 'منتهي'; }
+                        %>
+                        <tr>
+                            <td>
+                                <span class="license-key">
+                                    <%= lic.key %>
+                                    <button class="copy-btn" onclick="copyToClipboard('<%= lic.key %>')">
+                                        <i class="bi bi-clipboard"></i>
+                                    </button>
+                                </span>
+                            </td>
+                            <td><%= lic.productName || '-' %></td>
+                            <td><span class="badge badge-<%= status %>"><%= statusText %></span></td>
+                            <td><%= lic.expiresAt ? new Date(lic.expiresAt).toLocaleDateString('ar-SA') : '♾️' %></td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+                <% } else { %>
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="bi bi-key"></i>
+                    </div>
+                    <h5 class="empty-title">لا توجد رخص</h5>
+                    <p class="empty-text">ابدأ بإنشاء رخصتك الأولى</p>
+                    <a href="/licenses/new" class="btn btn-primary mt-3">
+                        <i class="bi bi-plus"></i>
+                        إنشاء رخصة
+                    </a>
+                </div>
+                <% } %>
+            </div>
+        </div>
+
+        <% } else if (page === 'licenses') { %>
+        <!-- ═══════════════════════════════════════ -->
+        <!-- صفحة الرخص -->
+        <!-- ═══════════════════════════════════════ -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="bi bi-key"></i>
+                رخصي
+            </h1>
+            <div class="header-actions">
+                <div class="search-box">
+                    <input type="text" placeholder="بحث..." id="searchInput" onkeyup="searchLicenses()">
+                    <i class="bi bi-search"></i>
+                </div>
+                <a href="/licenses/new" class="btn btn-primary">
+                    <i class="bi bi-plus"></i>
+                    رخصة جديدة
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <% if (licenses && licenses.length > 0) { %>
+                <table class="table" id="licensesTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>المفتاح</th>
+                            <th>العميل</th>
+                            <th>المنتج</th>
+                            <th>السيرفر</th>
+                            <th>الحالة</th>
+                            <th>الانتهاء</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% licenses.forEach((lic, index) => { 
+                            let status = 'active', statusText = 'نشط';
+                            if (!lic.isActive) { status = 'revoked'; statusText = 'ملغي'; }
+                            else if (lic.expiresAt && new Date(lic.expiresAt) < new Date()) { status = 'expired'; statusText = 'منتهي'; }
+                        %>
+                        <tr>
+                            <td><%= index + 1 %></td>
+                            <td>
+                                <span class="license-key">
+                                    <%= lic.key %>
+                                    <button class="copy-btn" onclick="copyToClipboard('<%= lic.key %>')">
+                                        <i class="bi bi-clipboard"></i>
+                                    </button>
+                                </span>
+                            </td>
+                            <td><%= lic.clientName || '-' %></td>
+                            <td><%= lic.productName || '-' %></td>
+                            <td><code><%= lic.serverId || '-' %></code></td>
+                            <td><span class="badge badge-<%= status %>"><%= statusText %></span></td>
+                            <td><%= lic.expiresAt ? new Date(lic.expiresAt).toLocaleDateString('ar-SA') : '♾️' %></td>
+                            <td>
+                                <button class="btn btn-sm btn-primary" onclick="showExtendModal('<%= lic.key %>')">
+                                    <i class="bi bi-clock"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="revokeLicense('<%= lic.key %>')">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+                <% } else { %>
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="bi bi-key"></i>
+                    </div>
+                    <h5 class="empty-title">لا توجد رخص</h5>
+                    <p class="empty-text">ابدأ بإنشاء رخصتك الأولى</p>
+                    <a href="/licenses/new" class="btn btn-primary mt-3">
+                        <i class="bi bi-plus"></i>
+                        إنشاء رخصة
+                    </a>
+                </div>
+                <% } %>
+            </div>
+        </div>
+
+        <% } else if (page === 'new-license') { %>
+        <!-- ═══════════════════════════════════════ -->
+        <!-- صفحة إنشاء رخصة -->
+        <!-- ═══════════════════════════════════════ -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="bi bi-plus-circle"></i>
+                إنشاء رخصة جديدة
+            </h1>
+        </div>
+
+        <div id="formSection">
+            <div class="card">
+                <div class="card-body">
+                    <form id="createLicenseForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label">اسم العميل</label>
+                                <input type="text" class="form-control" name="clientName" required placeholder="أدخل اسم العميل">
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label">اسم المنتج</label>
+                                <input type="text" class="form-control" name="productName" required placeholder="أدخل اسم المنتج">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label">ايدي السيرفر</label>
+                                <input type="text" class="form-control" name="serverId" required placeholder="مثال: 1234567890123456789">
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label">المدة</label>
+                                <select class="form-select" name="duration">
+                                    <option value="0">مدى الحياة ♾️</option>
+                                    <option value="7">7 أيام</option>
+                                    <option value="30">30 يوم</option>
+                                    <option value="90">90 يوم</option>
+                                    <option value="365">سنة</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-key"></i>
+                            إنشاء الرخصة
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="resultSection" style="display: none;">
+            <div class="license-result">
+                <div class="result-icon">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+                <h3 class="result-title">تم إنشاء الرخصة بنجاح!</h3>
+                <div class="key-display">
+                    <code id="generatedKey"></code>
+                </div>
+                <button class="btn btn-primary btn-lg mb-4" onclick="copyToClipboard(document.getElementById('generatedKey').textContent)">
+                    <i class="bi bi-clipboard"></i>
+                    نسخ المفتاح
+                </button>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="/licenses/new" class="btn btn-primary" onclick="resetForm()">
+                        <i class="bi bi-plus"></i>
+                        رخصة جديدة
+                    </a>
+                    <a href="/licenses" class="btn btn-danger">
+                        <i class="bi bi-list"></i>
+                        رخصي
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <% } else if (page === 'encryptions') { %>
+        <!-- ═══════════════════════════════════════ -->
+        <!-- صفحة التشفيرات -->
+        <!-- ═══════════════════════════════════════ -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="bi bi-file-earmark-lock"></i>
+                التشفيرات
+            </h1>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <% if (encryptions && encryptions.length > 0) { %>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>الملف</th>
+                            <th>اللغة</th>
+                            <th>التاريخ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% encryptions.forEach((enc, index) => { %>
+                        <tr>
+                            <td><%= index + 1 %></td>
+                            <td><%= enc.fileName %></td>
+                            <td>
+                                <span class="badge <%= enc.language === 'lua' ? 'badge-expired' : 'badge-active' %>">
+                                    <%= enc.language === 'lua' ? 'Lua' : 'JavaScript' %>
+                                </span>
+                            </td>
+                            <td><%= new Date(enc.createdAt).toLocaleDateString('ar-SA') %></td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+                <% } else { %>
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="bi bi-file-earmark-lock"></i>
+                    </div>
+                    <h5 class="empty-title">لا توجد تشفيرات</h5>
+                    <p class="empty-text">لم يتم تشفير أي ملفات بعد</p>
+                </div>
+                <% } %>
+            </div>
+        </div>
+
+        <% } else if (page === 'users') { %>
+        <!-- ═══════════════════════════════════════ -->
+        <!-- صفحة المستخدمين -->
+        <!-- ═══════════════════════════════════════ -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="bi bi-people"></i>
+                المستخدمين
+            </h1>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <% if (users && users.length > 0) { %>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>المستخدم</th>
+                            <th>النوع</th>
+                            <th>تاريخ التسجيل</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% users.forEach((u, index) => { %>
+                        <tr>
+                            <td><%= index + 1 %></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="<%= u.avatarUrl || 'https://cdn.discordapp.com/embed/avatars/0.png' %>" style="width: 40px; height: 40px; border-radius: 10px;">
+                                    <span><%= u.username %></span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge <%= u.isAdmin ? 'badge-revoked' : 'badge-active' %>">
+                                    <%= u.isAdmin ? 'أدمن' : 'عضو' %>
+                                </span>
+                            </td>
+                            <td><%= new Date(u.createdAt).toLocaleDateString('ar-SA') %></td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+                <% } else { %>
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <h5 class="empty-title">لا يوجد مستخدمين</h5>
+                </div>
+                <% } %>
+            </div>
+        </div>
+        <% } %>
+
+    </main>
+
+    <!-- Modal تمديد -->
+    <div class="modal fade" id="extendModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-clock"></i>
+                        تمديد الرخصة
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="extendKey">
+                    <div class="mb-3">
+                        <label class="form-label">عدد أيام التمديد</label>
+                        <input type="number" class="form-control" id="extendDays" placeholder="30">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-primary" onclick="extendLicense()">تمديد</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text);
+            alert('تم النسخ!');
+        }
+
+        function searchLicenses() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('#licensesTable tbody tr').forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(input) ? '' : 'none';
+            });
+        }
+
+        function resetForm() {
+            document.getElementById('formSection').style.display = 'block';
+            document.getElementById('resultSection').style.display = 'none';
+        }
+
+        document.getElementById('createLicenseForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const data = {
+                clientName: form.clientName.value,
+                productName: form.productName.value,
+                serverId: form.serverId.value,
+                duration: form.duration.value
+            };
+
+            const response = await fetch('/api/licenses', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                document.getElementById('generatedKey').textContent = result.key;
+                document.getElementById('formSection').style.display = 'none';
+                document.getElementById('resultSection').style.display = 'block';
+                form.reset();
+            } else {
+                alert('خطأ: ' + result.error);
+            }
+        });
+
+        function showExtendModal(key) {
+            document.getElementById('extendKey').value = key;
+            new bootstrap.Modal(document.getElementById('extendModal')).show();
+        }
+
+        async function extendLicense() {
+            const key = document.getElementById('extendKey').value;
+            const days = document.getElementById('extendDays').value;
+
+            const response = await fetch(`/api/licenses/${key}/extend`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ days })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert('تم التمديد!');
+                location.reload();
+            } else {
+                alert('خطأ: ' + result.error);
+            }
+        }
+
+        async function revokeLicense(key) {
+            if (!confirm('هل أنت متأكد من إلغاء هذه الرخصة؟')) return;
+
+            const response = await fetch(`/api/licenses/${key}`, { method: 'DELETE' });
+            const result = await response.json();
+
+            if (result.success) {
+                alert('تم الإلغاء!');
+                location.reload();
+            } else {
+                alert('خطأ: ' + result.error);
+            }
+        }
+    </script>
+</body>
+</html>
